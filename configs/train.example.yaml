@@ -1,0 +1,16 @@
+# Reference configuration. The CLI options in the README are the executable source of truth.
+model: yolo11n.pt
+epochs: 100
+imgsz: 640
+batch: 16
+seed: 42
+patience: 20
+deterministic: true
+classes:
+  - open_circuit
+  - short_circuit
+  - mouse_bite
+  - spur
+  - spurious_copper
+  - missing_hole
+
