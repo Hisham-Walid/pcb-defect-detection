@@ -13,7 +13,7 @@ class Counts:
     false_positive: int = 0
     false_negative: int = 0
 
-    def __add__(self, other: "Counts") -> "Counts":
+    def __add__(self, other: Counts) -> Counts:
         return Counts(
             self.true_positive + other.true_positive,
             self.false_positive + other.false_positive,

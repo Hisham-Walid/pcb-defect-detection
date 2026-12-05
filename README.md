@@ -37,7 +37,7 @@ The commands below use Python 3.11. A CUDA-capable PyTorch installation is recom
 training but is not required for conversion, tests, or CPU inference.
 
 ```bash
-git clone <THIS_REPOSITORY_URL>
+git clone https://github.com/Hisham-Walid/pcb-defect-detection.git
 cd pcb-defect-detection
 python -m venv .venv
 ```
