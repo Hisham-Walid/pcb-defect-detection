@@ -55,6 +55,12 @@ def discover_samples(data_root: Path) -> dict[str, Sample]:
     for image in sorted(data_root.rglob("*_test.jpg")):
         annotation = image.with_name(image.name.replace("_test.jpg", ".txt"))
         if not annotation.exists():
+            annotation = (
+                image.parent.parent
+                / f"{image.parent.name}_not"
+                / image.name.replace("_test.jpg", ".txt")
+            )
+        if not annotation.exists():
             annotation = image.with_suffix(".txt")
         if annotation.exists():
             samples[image.stem] = Sample(image=image, annotation=annotation)

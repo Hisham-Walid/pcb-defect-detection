@@ -55,21 +55,31 @@ class DatasetTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             source = root / "DeepPCB" / "PCBData"
-            group = source / "group00000"
+            group_root = source / "group00000"
+            group = group_root / "00000"
+            annotation_group = group_root / "00000_not"
             group.mkdir(parents=True)
+            annotation_group.mkdir(parents=True)
             for index in range(5):
                 cv2.imwrite(
                     str(group / f"image_{index}_test.jpg"),
                     np.zeros((100, 200, 3), dtype=np.uint8),
                 )
-                (group / f"image_{index}.txt").write_text(
+                (annotation_group / f"image_{index}.txt").write_text(
                     "20,10,60,30,1\n", encoding="utf-8"
                 )
             (source / "trainval.txt").write_text(
-                "\n".join(f"group00000/image_{index}" for index in range(4)),
+                "\n".join(
+                    f"group00000/00000/image_{index}.jpg "
+                    f"group00000/00000_not/image_{index}.txt"
+                    for index in range(4)
+                ),
                 encoding="utf-8",
             )
-            (source / "test.txt").write_text("group00000/image_4\n", encoding="utf-8")
+            (source / "test.txt").write_text(
+                "group00000/00000/image_4.jpg group00000/00000_not/image_4.txt\n",
+                encoding="utf-8",
+            )
             output = root / "processed"
 
             counts = prepare_dataset(root / "DeepPCB", output, val_fraction=0.25, seed=7)

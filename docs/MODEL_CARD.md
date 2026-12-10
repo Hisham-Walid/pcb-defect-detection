@@ -1,10 +1,10 @@
 # Model card
 
-## Intended model
+## Model
 
 YOLO11n initialized from Ultralytics pretrained weights and fine-tuned at 640 px on the six
-DeepPCB classes. The checkpoint is intentionally not committed because no verified training
-run has been completed in this repository yet.
+DeepPCB classes. The measured run used 800 training images, 200 validation images, 50 epochs,
+batch 8, seed 42, and FP32 training on an NVIDIA GeForce GTX 1650.
 
 ## Intended use
 
@@ -28,7 +28,10 @@ inspection hardware and site-specific validation.
 The custom F1 is confidence-threshold dependent. Always report the confidence threshold,
 checkpoint, data split, package versions, and hardware alongside it.
 
-## Current status
+## Measured performance
 
-No trained checkpoint and no measured accuracy are included. See `RESULTS.md`.
+On the untouched 500-image official test split, the selected checkpoint measured precision
+0.9524, recall 0.9265, mAP@.50 0.9707, and mAP@.50:.95 0.7116. At confidence 0.25 and the
+DeepPCB IoU 0.33 convention, class-aware micro F1 was 0.9214. See `RESULTS.md` and the committed
+JSON report for the full evidence and limitations.
 

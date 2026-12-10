@@ -3,15 +3,25 @@
 A reproducible computer-vision pipeline for detecting six printed-circuit-board defects with
 Python, Ultralytics YOLO, OpenCV, and PyTorch.
 
-> **Results status:** the repository contains no trained checkpoint and makes no accuracy claim.
-> Training has not been run in this environment. See [RESULTS.md](RESULTS.md) for the evidence
-> policy and the exact table to update after evaluation.
+> **Verified test result:** on the untouched 500-image official DeepPCB test split, the selected
+> YOLO11n checkpoint measured **0.9707 mAP@.50**, **0.7116 mAP@.50:.95**, and **0.9214 micro
+> F1** at confidence 0.25 / IoU 0.33. See [RESULTS.md](RESULTS.md) and
+> [the JSON report](reports/evaluation.json) for the exact protocol and limitations.
 
 ## What it detects
 
 `open_circuit`, `short_circuit`, `mouse_bite`, `spur`, `spurious_copper`, and `missing_hole`.
 The project converts the original DeepPCB annotations into normalized YOLO detection labels,
 preserves the official test set, and creates a seeded validation split.
+
+## Demo
+
+Held-out DeepPCB examples (dataset copyright and research-use terms remain with the upstream
+authors):
+
+![PCB detections showing five defect classes](docs/assets/demo/00041200_test_detected.jpg)
+
+![PCB detections showing all six defect classes](docs/assets/demo/00041204_test_detected.jpg)
 
 ## Repository map
 
@@ -92,12 +102,15 @@ The full provenance, class mapping, and leakage limitation are in
 pcb-train \
   --data data/processed/data.yaml \
   --model yolo11n.pt \
-  --epochs 100 \
+  --epochs 50 \
   --imgsz 640 \
-  --batch 16 \
+  --batch 8 \
+  --device 0 \
   --seed 42 \
   --project runs/train \
-  --name yolo11n_deeppcb
+  --name yolo11n_deeppcb_gpu \
+  --patience 10 \
+  --no-amp
 ```
 
 The script seeds Python, NumPy, and PyTorch; requests deterministic PyTorch algorithms; disables
@@ -105,7 +118,9 @@ cuDNN benchmarking; and stores the CLI arguments, package versions, platform, an
 `run_metadata.json`. PyTorch does not guarantee identical results across releases, platforms,
 or CPU/GPU devices, so the metadata is part of every result.
 
-If GPU memory is limited, lower `--batch` to 8 or 4. To use CPU explicitly, add `--device cpu`.
+If GPU memory is limited, lower `--batch` to 4. The measured GTX 1650 run used `--no-amp`
+because automatic mixed precision produced NaN training losses on that device. Other GPUs may
+support AMP correctly. To use CPU explicitly, add `--device cpu`.
 
 ## Evaluate
 
@@ -113,7 +128,7 @@ Evaluate only after training, preferably once on the untouched test set:
 
 ```bash
 pcb-evaluate \
-  --weights runs/train/yolo11n_deeppcb/weights/best.pt \
+  --weights runs/train/yolo11n_deeppcb_gpu/weights/best.pt \
   --data data/processed/data.yaml \
   --split test \
   --conf 0.25 \
@@ -125,6 +140,12 @@ The JSON report contains mAP@0.50, mAP@0.50:0.95, precision, recall, and micro F
 one-to-one matches at the DeepPCB paper's IoU 0.33 convention. The F1 depends on `--conf`; disclose
 that threshold whenever sharing it. Do not copy the upstream paper's benchmark into this project's
 results.
+
+The measured official-test values are:
+
+| Precision | Recall | mAP@.50 | mAP@.50:.95 | Micro F1@IoU.33 |
+|---:|---:|---:|---:|---:|
+| 0.9524 | 0.9265 | 0.9707 | 0.7116 | 0.9214 |
 
 ## Inference
 

@@ -24,6 +24,17 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--project", type=Path, default=Path("runs/train"))
     parser.add_argument("--name", default="yolo11n_deeppcb")
     parser.add_argument("--patience", type=int, default=20)
+    parser.add_argument(
+        "--fraction",
+        type=float,
+        default=1.0,
+        help="Fraction of the training split to use (useful for smoke tests)",
+    )
+    parser.add_argument(
+        "--no-amp",
+        action="store_true",
+        help="Disable automatic mixed precision (useful when FP16 training is unstable)",
+    )
     parser.add_argument("--no-deterministic", action="store_true")
     return parser.parse_args()
 
@@ -47,9 +58,11 @@ def main() -> None:
         workers=args.workers,
         seed=args.seed,
         deterministic=deterministic,
-        project=str(args.project),
+        project=str(args.project.resolve()),
         name=args.name,
         patience=args.patience,
+        fraction=args.fraction,
+        amp=not args.no_amp,
         pretrained=True,
         plots=True,
         exist_ok=False,

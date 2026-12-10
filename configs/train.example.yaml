@@ -1,11 +1,12 @@
 # Reference configuration. The CLI options in the README are the executable source of truth.
 model: yolo11n.pt
-epochs: 100
+epochs: 50
 imgsz: 640
-batch: 16
+batch: 8
 seed: 42
-patience: 20
+patience: 10
 deterministic: true
+amp: false  # GTX 1650 FP16 produced NaN losses in the measured run
 classes:
   - open_circuit
   - short_circuit

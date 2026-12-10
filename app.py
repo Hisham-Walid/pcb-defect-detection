@@ -11,7 +11,7 @@ st.set_page_config(page_title="PCB Defect Detection", page_icon="🔍", layout="
 st.title("AI-powered PCB defect detection")
 st.caption("YOLO detector for six DeepPCB defect classes. Use only with a trained checkpoint.")
 
-weights = st.sidebar.text_input("Checkpoint", "runs/train/yolo11n_deeppcb/weights/best.pt")
+weights = st.sidebar.text_input("Checkpoint", "runs/train/yolo11n_deeppcb_gpu/weights/best.pt")
 confidence = st.sidebar.slider("Confidence threshold", 0.05, 0.95, 0.25, 0.05)
 upload = st.file_uploader("Upload a PCB test image", type=("jpg", "jpeg", "png"))
 
@@ -27,8 +27,14 @@ if upload is not None:
     with st.spinner("Running detection…"):
         result = YOLO(weights).predict(image, conf=confidence, verbose=False)[0]
     original, detected = st.columns(2)
-    original.image(cv2.cvtColor(image, cv2.COLOR_BGR2RGB), caption="Input", use_container_width=True)
-    detected.image(cv2.cvtColor(result.plot(), cv2.COLOR_BGR2RGB), caption="Detections", use_container_width=True)
+    original.image(
+        cv2.cvtColor(image, cv2.COLOR_BGR2RGB), caption="Input", use_container_width=True
+    )
+    detected.image(
+        cv2.cvtColor(result.plot(), cv2.COLOR_BGR2RGB),
+        caption="Detections",
+        use_container_width=True,
+    )
     rows = []
     if result.boxes is not None:
         for box in result.boxes:

@@ -3,9 +3,12 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .venv/
+.venv311/
+work/
 data/
 runs/
 reports/*.json
+!reports/evaluation.json
 *.pt
 *.onnx
 .DS_Store

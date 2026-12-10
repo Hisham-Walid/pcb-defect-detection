@@ -55,7 +55,11 @@ def main() -> None:
                     }
                 )
         records.append(
-            {"source": result.path, "output": str(output_image), "detections": detections}
+            {
+                "source": Path(result.path).name if result.path else source_name,
+                "output": output_image.as_posix(),
+                "detections": detections,
+            }
         )
     (args.output / "predictions.json").write_text(
         json.dumps(records, indent=2) + "\n", encoding="utf-8"

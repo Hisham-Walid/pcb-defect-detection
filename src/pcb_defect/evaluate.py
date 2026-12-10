@@ -63,7 +63,7 @@ def main() -> None:
     for image_path, result in zip(
         image_paths,
         model.predict(
-            source=[str(path) for path in image_paths],
+            source=str(image_dir),
             conf=args.conf,
             imgsz=args.imgsz,
             device=args.device,
@@ -84,8 +84,8 @@ def main() -> None:
         total += match_detections(predictions, targets, iou_threshold=args.iou)
 
     payload = {
-        "checkpoint": str(args.weights.resolve()),
-        "dataset": str(args.data.resolve()),
+        "checkpoint": args.weights.as_posix(),
+        "dataset": args.data.as_posix(),
         "split": args.split,
         "images": len(image_paths),
         "confidence_threshold": args.conf,
